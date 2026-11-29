@@ -120,6 +120,9 @@ public:
 
   int frame_count = 0;
   bool plot_flag;
+  // Visual map pruning: delete visual points not in view for more than this many frames
+  // (frees their patches and the images they hold). -1 = never (stock FAST-LIVO2).
+  int visual_map_max_age = -1;
 
   Matrix<double, DIM_STATE, DIM_STATE> G, H_T_H;
   MatrixXd K, H_sub_inv;
@@ -155,6 +158,7 @@ public:
   void computeJacobianAndUpdateEKF(cv::Mat img);
   void resetGrid();
   void updateVisualMapPoints(cv::Mat img);
+  void pruneVisualMap();
   void getWarpMatrixAffine(const vk::AbstractCamera &cam, const Vector2d &px_ref, const Vector3d &f_ref, const double depth_ref, const SE3 &T_cur_ref,
                            const int level_ref,
                            const int pyramid_level, const int halfpatch_size, Matrix2d &A_cur_ref);

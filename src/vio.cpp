@@ -11,6 +11,8 @@ which is included as part of this source code package.
 */
 
 #include "vio.h"
+#include <malloc.h>
+#include <unordered_set>
 
 VIOManager::VIOManager()
 {
@@ -251,6 +253,55 @@ void VIOManager::insertPointIntoVoxelMap(VisualPoint *pt_new)
   }
 }
 
+// Delete visual points that have not been in view for more than visual_map_max_age frames.
+// Each deleted point frees its features (patches); an image is freed once no feature refers to it.
+// Points used in the current frame were marked as seen this frame, so visual_submap stays valid.
+void VIOManager::pruneVisualMap()
+{
+  const int cur_id = new_frame_->id_;
+  int deleted_points = 0, kept_points = 0;
+  size_t voxels_before = feat_map.size();
+  for (auto it = feat_map.begin(); it != feat_map.end();)
+  {
+    std::vector<VisualPoint *> &pts = it->second->voxel_points;
+    size_t keep = 0;
+    for (size_t i = 0; i < pts.size(); i++)
+    {
+      VisualPoint *pt = pts[i];
+      if (pt == nullptr) continue;
+      if (cur_id - pt->last_seen_id_ > visual_map_max_age)
+      {
+        delete pt;
+        deleted_points++;
+      }
+      else { pts[keep++] = pt; }
+    }
+    pts.resize(keep);
+    kept_points += keep;
+    if (keep == 0)
+    {
+      delete it->second;
+      it = feat_map.erase(it);
+    }
+    else { ++it; }
+  }
+  // What the kept map holds: features and distinct images (frames) they refer to.
+  std::unordered_set<const uchar *> frames;
+  size_t features = 0;
+  for (auto &v : feat_map)
+    for (VisualPoint *pt : v.second->voxel_points)
+      for (Feature *f : pt->obs_)
+      {
+        features++;
+        if (!f->img_.empty()) frames.insert(f->img_.datastart);
+      }
+  double t0 = omp_get_wtime();
+  malloc_trim(0); // return freed heap pages (freed images) to the OS
+  printf("[ VIO ] Visual map prune: deleted %d points, %zu -> %zu voxels, %d points kept, %zu features, %zu frames held (%.0f MB), trim %.1f ms\n",
+         deleted_points, voxels_before, feat_map.size(), kept_points, features, frames.size(), frames.size() * (double)width * height / 1048576.0,
+         (omp_get_wtime() - t0) * 1000.0);
+}
+
 void VIOManager::getWarpMatrixAffineHomography(const vk::AbstractCamera &cam, const V2D &px_ref, const V3D &xyz_ref, const V3D &normal_ref,
                                                   const SE3 &T_cur_ref, const int level_ref, Matrix2d &A_cur_ref)
 {
@@ -470,6 +521,7 @@ void VIOManager::retrieveFromVisualSparseMap(cv::Mat img, vector<pointWithVar> &
         {
           // cv::circle(img_cp, cv::Point2f(pc[0], pc[1]), 3, cv::Scalar(0, 255, 255), -1, 8);
           voxel_in_fov = true;
+          pt->last_seen_id_ = new_frame_->id_;
           int index = static_cast<int>(pc[1] / grid_size) * grid_n_width + static_cast<int>(pc[0] / grid_size);
           grid_num[index] = TYPE_MAP;
           Vector3d obs_vec(new_frame_->pos() - pt->pos_);
@@ -551,6 +603,7 @@ void VIOManager::retrieveFromVisualSparseMap(cv::Mat img, vector<pointWithVar> &
               // sub_map_ray_fov.push_back(pt);
 
               voxel_in_fov = true;
+              pt->last_seen_id_ = new_frame_->id_;
               int index = static_cast<int>(pc[1] / grid_size) * grid_n_width + static_cast<int>(pc[0] / grid_size);
               grid_num[index] = TYPE_MAP;
               Vector3d obs_vec(new_frame_->pos() - pt->pos_);
@@ -877,6 +930,7 @@ void VIOManager::generateVisualMapPoints(cv::Mat img, vector<pointWithVar> &pg)
       getImagePatch(img, pc, patch, 0);
 
       VisualPoint *pt_new = new VisualPoint(pt);
+      pt_new->last_seen_id_ = new_frame_->id_;
 
       Vector3d f = cam->cam2world(pc);
       Feature *ftr_new = new Feature(pt_new, patch, pc, f, new_frame_->T_f_w_, 0);
@@ -963,6 +1017,10 @@ void VIOManager::updateVisualMapPoints(cv::Mat img)
       ftr_new->id_ = new_frame_->id_;
       ftr_new->inv_expo_time_ = state->inv_expo_time;
       pt->addFrameRef(ftr_new);
+    }
+    else
+    {
+      delete[] patch_temp; // not attached to a feature (upstream leaked it, see PR #465)
     }
   }
   printf("[ VIO ] Update %d points in visual submap\n", update_num);
@@ -1832,6 +1890,8 @@ void VIOManager::processFrame(cv::Mat &img, vector<pointWithVar> &pg, const unor
   double t7 = omp_get_wtime();
 
   if(colmap_output_en)  dumpDataForColmap();
+
+  if (visual_map_max_age > 0 && frame_count % 10 == 0) pruneVisualMap();
 
   frame_count++;
   ave_total = ave_total * (frame_count - 1) / frame_count + (t7 - t1 - (t5 - t4)) / frame_count;

@@ -67,6 +67,7 @@ void LIVMapper::readParameters(ros::NodeHandle &nh)
   nh.param<int>("vio/grid_n_height", grid_n_height, 17);
   nh.param<int>("vio/patch_pyrimid_level", patch_pyrimid_level, 3);
   nh.param<int>("vio/patch_size", patch_size, 8);
+  nh.param<int>("vio/visual_map_max_age", visual_map_max_age, -1);
   nh.param<double>("vio/outlier_threshold", outlier_threshold, 1000);
 
   nh.param<double>("time_offset/exposure_time_init", exposure_time_init, 0.0);
@@ -144,6 +145,7 @@ void LIVMapper::initializeComponents()
   vio_manager->patch_pyrimid_level = patch_pyrimid_level;
   vio_manager->exposure_estimate_en = exposure_estimate_en;
   vio_manager->colmap_output_en = colmap_output_en;
+  vio_manager->visual_map_max_age = visual_map_max_age;
   vio_manager->initializeVIO();
 
   p_imu->set_extrinsic(extT, extR);

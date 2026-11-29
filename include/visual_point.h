@@ -35,6 +35,7 @@ public:
   bool is_normal_initialized_;  //!< True if the normal is initialized.
   bool has_ref_patch_;          //!< True if the point has a reference patch.
   Feature *ref_patch;           //!< Reference patch of the point.
+  int last_seen_id_;            //!< Id of the last frame that had the point in view (for visual map pruning).
 
   VisualPoint(const Vector3d &pos);
   ~VisualPoint();
