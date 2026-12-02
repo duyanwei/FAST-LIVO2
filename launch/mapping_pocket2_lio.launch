@@ -1,0 +1,10 @@
+<launch>
+<!-- Pocket2 device sample, LiDAR-inertial only: Livox Mid-360 + internal IMU -->
+	<arg name="rviz" default="false" />
+	<arg name="seq" default="pocket2" />
+	<rosparam command="load" file="$(find fast_livo)/config/pocket2_lio.yaml" />
+	<param name="evo/seq_name" value="$(arg seq)" />
+	<node pkg="fast_livo" type="fastlivo_mapping" name="laserMapping" output="screen">
+		<rosparam file="$(find fast_livo)/config/camera_pocket2_fisheye_middle.yaml" />   <!-- loaded but not used (img_en 0) -->
+	</node>
+</launch>

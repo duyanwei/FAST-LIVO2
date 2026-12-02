@@ -1,0 +1,15 @@
+# Gatech rig, RealSense color camera 1280x720 (/camera/color/image_raw, rgb8).
+# Kalibr result from /mnt/IVALAB/rosbags/Real2Sim/calibration.zip (realsense_camera/data-camchain.yaml):
+# pinhole projection + equidistant distortion -> vikit EquidistantCamera.
+cam_model: EquidistantCamera
+cam_width: 1280
+cam_height: 720
+scale: 1.0
+cam_fx: 868.1137481375785
+cam_fy: 867.7965691684615
+cam_cx: 644.0291010828827
+cam_cy: 369.68502498929234
+k1: 0.4240986039693088
+k2: 0.2714224784303239
+k3: -2.052081423157285
+k4: 3.1937347770136015

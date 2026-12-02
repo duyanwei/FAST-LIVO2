@@ -1,0 +1,12 @@
+<launch>
+<!-- TorWIC-SLAM rig, LiDAR-inertial only: Ouster OS1-128 + left Azure Kinect IMU (bags converted from the TorWIC-SLAM release) -->
+	<arg name="rviz" default="false" />
+	<arg name="seq" default="torwic" />
+	<arg name="imu_offset" default="0.0" />
+	<rosparam command="load" file="$(find fast_livo)/config/torwic_ouster_lio.yaml" />
+	<param name="evo/seq_name" value="$(arg seq)" />
+	<param name="time_offset/imu_time_offset" value="$(arg imu_offset)" />
+	<node pkg="fast_livo" type="fastlivo_mapping" name="laserMapping" output="screen">
+		<rosparam file="$(find fast_livo)/config/camera_torwic_left.yaml" />
+	</node>
+</launch>

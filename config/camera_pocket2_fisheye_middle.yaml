@@ -1,0 +1,16 @@
+# Pocket2 MIDDLE fisheye 1600x1296 (/middle_camera/image/compressed, JPEG, republished raw as /middle_camera/image), raw photos, no undistortion.
+# Device polynomial model (image/cam_in_ex.txt cam_1; identical on warehouse_gatech run3 and run4) fitted as Kannala-Brandt / OpenCV fisheye
+# (least-squares fit of the device model), principal point moved from the COLMAP to the OpenCV pixel convention (-0.5) -> vikit
+# EquidistantCamera (as camera_gatech_fisheye_left.yaml). Device skew A12 0.0995 px dropped.
+cam_model: EquidistantCamera
+cam_width: 1600
+cam_height: 1296
+scale: 1.0
+cam_fx: 727.623
+cam_fy: 727.519
+cam_cx: 838.887
+cam_cy: 586.796
+k1: -0.01582128620054495
+k2: -0.0035213980709477427
+k3: -2.6953215850418835e-05
+k4: -0.00020605248308342003

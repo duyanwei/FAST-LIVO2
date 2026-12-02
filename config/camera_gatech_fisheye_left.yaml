@@ -1,0 +1,15 @@
+# Gatech rig, left fisheye 1280x1024 (/left_camera/image/compressed, JPEG, republished raw as /left_camera/image).
+# Kalibr result from /mnt/IVALAB/rosbags/Real2Sim/calibration.zip (left_fisheye_camera/data-camchain.yaml):
+# pinhole projection + equidistant distortion -> vikit EquidistantCamera.
+cam_model: EquidistantCamera
+cam_width: 1280
+cam_height: 1024
+scale: 1.0
+cam_fx: 471.8452356803565
+cam_fy: 471.2540487136626
+cam_cx: 646.742959553862
+cam_cy: 457.6210192168221
+k1: -0.034062864120001424
+k2: 0.013596626836851117
+k3: -0.006674771756419758
+k4: 0.0010751998833440292

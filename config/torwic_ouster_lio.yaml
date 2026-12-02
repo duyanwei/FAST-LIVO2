@@ -1,0 +1,98 @@
+# TorWIC-SLAM rig, LiDAR-inertial only: Ouster OS1-128 + LEFT Azure Kinect IMU (206 Hz).
+# Bags converted from the TorWIC-SLAM release (scan stamps in the clock of traj_gt, IMU in the Kinect clock).
+# = the stock Ouster config NTU_VIRAL.yaml except: topics; img_en 0 (no vision); extrinsics from calibrations.txt; lidar_time_offset 0
+# (stamps already in the traj_gt clock); imu_time_offset per recording (launch arg; measured Kinect - LiDAR clock); scan_line 128;
+# blind 0.8 (as the map build, rmin 0.8 m); gravity alignment, pose output and map saving as the Gatech runs.
+common:
+  img_topic: "/kinect_left/image_raw"   # not published (img_en 0)
+  lid_topic: "/os_cloud_node/points"
+  imu_topic: "/imu/data"
+  img_en: 0
+  lidar_en: 1
+  ros_driver_bug_fix: false
+
+extrin_calib:
+  # LiDAR->IMU (Ouster pose in the IMU frame) = inv(T_cam1_os @ T_imu1_cam1), calibrations.txt
+  extrinsic_T: [0.094194, -0.008418, -0.102277]
+  extrinsic_R: [-0.898994, -0.434273, 0.05672,
+                -0.433667, 0.900773, 0.023232,
+                -0.061181, -0.003712, -0.99812]
+  # camera<-LiDAR (not used, img_en 0) = inv(T_cam1_os)
+  Rcl: [0.436686, -0.899277, -0.024632,
+        -0.062096, -0.002815, -0.998066,
+        0.897468, 0.437371, -0.057071]
+  Pcl: [-0.020661, -0.105364, -0.141472]
+
+time_offset:
+  lidar_time_offset: 0.0
+  imu_time_offset: 0.0   # overridden by the launch arg
+  img_time_offset: 0.0
+  exposure_time_init: 0.0
+
+preprocess:
+  point_filter_num: 3
+  filter_size_surf: 0.1
+  lidar_type: 3 # Ouster
+  scan_line: 128
+  blind: 0.8
+
+vio:
+  max_iterations: 5
+  outlier_threshold: 1000
+  img_point_cov: 100
+  patch_size: 8
+  patch_pyrimid_level: 3
+  normal_en: true
+  raycast_en: false
+  inverse_composition_en: false
+  exposure_estimate_en: true
+  inv_expo_cov: 0.1
+
+imu:
+  imu_en: true
+  imu_int_frame: 30
+  acc_cov: 0.5
+  gyr_cov: 0.3
+  b_acc_cov: 0.0001
+  b_gyr_cov: 0.0001
+
+lio:
+  max_iterations: 5
+  dept_err: 0.02
+  beam_err: 0.01
+  min_eigen_value: 0.0025
+  voxel_size: 0.5
+  max_layer: 2
+  max_points_num: 50
+  layer_init_num: [5, 5, 5, 5, 5]
+
+local_map:
+  map_sliding_en: false
+  half_map_size: 100
+  sliding_thresh: 8
+
+uav:
+  imu_rate_odom: false
+  gravity_align_en: true   # map z axis = up
+
+publish:
+  dense_map_en: true
+  pub_effect_point_en: false
+  pub_plane_en: false
+  pub_scan_num: 1
+  blind_rgb_points: 0.0
+
+evo:
+  seq_name: "torwic"   # overridden per run by the launch arg
+  pose_output_en: true
+
+pcd_save:
+  pcd_save_en: true
+  type: 0
+  colmap_output_en: false
+  filter_size_pcd: 0.15
+  interval: -1
+
+image_save:
+  img_save_en: false
+  interval: 1

@@ -1,0 +1,11 @@
+<launch>
+<!-- Pocket2 (warehouse_gatech): Livox Mid-360 + internal IMU + middle fisheye, raw photos, JPEG decoded by image_transport -->
+	<arg name="rviz" default="false" />
+	<arg name="seq" default="pocket2" />
+	<rosparam command="load" file="$(find fast_livo)/config/pocket2_livo_fisheye_middle.yaml" />
+	<param name="evo/seq_name" value="$(arg seq)" />
+	<node pkg="fast_livo" type="fastlivo_mapping" name="laserMapping" output="screen">
+		<rosparam file="$(find fast_livo)/config/camera_pocket2_fisheye_middle.yaml" />
+	</node>
+	<node pkg="image_transport" type="republish" name="republish" args="compressed in:=/middle_camera/image raw out:=/middle_camera/image" output="screen" respawn="true"/>
+</launch>
