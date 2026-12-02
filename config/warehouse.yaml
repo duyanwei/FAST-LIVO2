@@ -1,0 +1,90 @@
+common:
+  img_topic: "/middle_camera/image"
+  lid_topic: "/livox/lidar"
+  imu_topic: "/livox/imu"
+  img_en: 1
+  lidar_en: 1
+  ros_driver_bug_fix: false
+
+extrin_calib:
+  extrinsic_T: [0.00467515, -0.0227316, 0.0287166]
+  extrinsic_R: [0.999964, -0.0052178, 0.00665459,
+        0.00518781, 0.999976, 0.00451541,
+        -0.00667799, -0.00448073, 0.999968]
+  Rcl: [-0.0155526, -0.999853, -0.00715027,
+        0.327063, 0.00167056, -0.945001,
+        0.944874, -0.0170358, 0.32699]
+  Pcl: [-0.000224359, -0.0601443, -0.0326083]
+
+time_offset:
+  imu_time_offset: 0.0
+  img_time_offset: 0.0
+  exposure_time_init: 0.0
+
+preprocess:
+  point_filter_num: 1
+  filter_size_surf: 0.1
+  lidar_type: 1 # Livox custom msg (Mid-360)
+  scan_line: 4  # Livox Mid-360 has 4 scan lines
+  blind: 0.5
+
+vio:
+  max_iterations: 5
+  outlier_threshold: 1000
+  img_point_cov: 100
+  patch_size: 8
+  patch_pyrimid_level: 4
+  normal_en: true
+  raycast_en: false
+  inverse_composition_en: false
+  exposure_estimate_en: true
+  inv_expo_cov: 0.1
+
+imu:
+  imu_en: true
+  imu_int_frame: 30
+  acc_cov: 0.5
+  gyr_cov: 0.3
+  b_acc_cov: 0.0001
+  b_gyr_cov: 0.0001
+
+lio:
+  max_iterations: 5
+  dept_err: 0.02
+  beam_err: 0.05
+  min_eigen_value: 0.0025
+  voxel_size: 0.5
+  max_layer: 2
+  max_points_num: 50
+  layer_init_num: [5, 5, 5, 5, 5]
+
+local_map:
+  map_sliding_en: false
+  half_map_size: 100
+  sliding_thresh: 8
+
+uav:
+  imu_rate_odom: false
+  gravity_align_en: false
+
+publish:
+  dense_map_en: true
+  pub_effect_point_en: false
+  pub_plane_en: false
+  pub_scan_num: 1
+  blind_rgb_points: 0.0
+
+evo:
+  seq_name: "warehouse"
+  pose_output_en: true
+
+pcd_save:
+  pcd_save_en: true
+  type: 0 # world frame
+  colmap_output_en: false
+  filter_size_pcd: 0.05
+  interval: -1
+
+image_save:
+  img_save_en: false
+  interval: 1

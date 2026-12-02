@@ -1,0 +1,14 @@
+# Middle camera (cam_1), raw fisheye 1600x1296, provided calibration
+# (Manifold_Dataset/extrinsic_intrinsic/mid360_cam.yaml), 4-coefficient equidistant model.
+cam_model: EquidistantCamera
+cam_width: 1600
+cam_height: 1296
+scale: 1.0
+cam_fx: 733.789123
+cam_fy: 733.939516
+cam_cx: 840.876695
+cam_cy: 687.524124
+k1: -0.016567
+k2: 0.000967
+k3: -0.004411
+k4: 0.001281
